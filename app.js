@@ -7,96 +7,89 @@ let breakMinutes = 5;
 let remainingTime = workMinutes * 60;
 
 async function startPlan() {
-    const task = document.getElementById("task").value;
-    const totalTime = parseInt(document.getElementById("total-time").value);
+  const task = document.getElementById("task").value;
+  const totalTime = parseInt(document.getElementById("total-time").value);
+  
+  if (!task || !totalTime || totalTime < workMinutes) {
+    alert("è¯·è¾“å…¥æœ‰æ•ˆçš„ä»»åŠ¡å’Œæ€»æ—¶é—´ã€‚");
+    return;
+  }
 
-    if (!task || !totalTime || totalTime < workMinutes) {
-        alert("ÇëÊäÈëÓĞĞ§µÄÈÎÎñºÍ×ÜÊ±¼ä¡£");
-        return;
-    }
+  // æ˜¾ç¤ºç•ªèŒ„é’Ÿè®¡æ—¶å™¨å¹¶éšè—è¾“å…¥æ¡†
+  document.getElementById("pomodoro-timer").classList.remove("hidden");
+  document.getElementById("task").style.display = "none";
+  document.getElementById("total-time").style.display = "none";
+  document.getElementById("start-button").style.display = "none";
 
-    // ÏÔÊ¾·¬ÇÑÖÓ¼ÆÊ±Æ÷²¢Òş²ØÊäÈë¿ò
-    document.getElementById("pomodoro-timer").classList.remove("hidden");
-    document.getElementById("task").style.display = "none";
-    document.getElementById("total-time").style.display = "none";
-    document.getElementById("start-button").style.display = "none";
-
-    // ¿ªÊ¼½øĞĞ·¬ÇÑÖÓ¼ÆÊ±
-    startPomodoro(totalTime);
+  // å¼€å§‹è¿›è¡Œç•ªèŒ„é’Ÿè®¡æ—¶
+  startPomodoro(totalTime);
 }
 
 async function startPomodoro(totalTime) {
-    // ¸ù¾İ×ÜÊ±¼ä¼ÆËãĞèÒª¼¸¸ö·¬ÇÑÖÓ
-    const numPomodoros = Math.floor(totalTime / (workMinutes + breakMinutes));
-    const task = document.getElementById("task").value;
+  // æ ¹æ®æ€»æ—¶é—´è®¡ç®—éœ€è¦å‡ ä¸ªç•ªèŒ„é’Ÿ
+  const numPomodoros = Math.floor(totalTime / (workMinutes + breakMinutes));
+  const task = document.getElementById("task").value;
 
-    // µ÷ÓÃDify API£¬Éú³ÉÑ§Ï°¼Æ»®
+  try {
+    // è°ƒç”¨Dify APIï¼Œç”Ÿæˆå­¦ä¹ è®¡åˆ’
     const response = await fetch('https://api.dify.ai/v1', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer app-B9KRGlNx6lX4klT4xqmpZWzp'
-        },
-        body: JSON.stringify({
-            prompt: `ÎªÈÎÎñ"${task}"´´½¨Ñ§Ï°¼Æ»®£¬×ÜÊ±³¤Îª${totalTime}·ÖÖÓ£¬·ÖÎª${numPomodoros}¸ö·¬ÇÑÖÓ¡£`,
-            stream: true
-        })
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer app-B9KRGlNx6lX4klT4xqmpZWzp'
+      },
+      body: JSON.stringify({
+        prompt: `ä¸ºä»»åŠ¡"${task}"åˆ›å»ºå­¦ä¹ è®¡åˆ’ï¼Œæ€»æ—¶é•¿ä¸º${totalTime}åˆ†é’Ÿï¼Œåˆ†ä¸º${numPomodoros}ä¸ªç•ªèŒ„é’Ÿã€‚`,
+        stream: true
+      })
     });
+
+    if (!response.ok) {
+      throw new Error(`APIè¯·æ±‚å¤±è´¥ï¼š${response.statusText}`);
+    }
 
     const plan = await response.json();
     console.log(plan);
 
-    // ÏÔÊ¾Ñ§Ï°¼Æ»®
-    let planHtml = "<h3>Ñ§Ï°¼Æ»®£º</h3><ul>";
+    // æ˜¾ç¤ºå­¦ä¹ è®¡åˆ’
+    let planHtml = "<h3>å­¦ä¹ è®¡åˆ’ï¼š</h3><ul>";
     plan.data.forEach(step => {
-        planHtml += `<li>${step.text}</li>`;
+      planHtml += `<li>${step.text}</li>`;
     });
     planHtml += "</ul>";
     document.getElementById("plan").innerHTML = planHtml;
 
-    // ¿ªÊ¼·¬ÇÑÖÓ¼ÆÊ±
+    // å¼€å§‹ç•ªèŒ„é’Ÿè®¡æ—¶
     pomodoroTimer = setInterval(updateTimer, 1000);
+
+  } catch (error) {
+    console.error("APIè¯·æ±‚é”™è¯¯:", error);
+    alert("è°ƒç”¨APIæ—¶å‘ç”Ÿé”™è¯¯ï¼Œè¯·ç¨åå†è¯•ï¼");
+  }
 }
 
 function updateTimer() {
-    const minutes = Math.floor(remainingTime / 60);
-    const seconds = remainingTime % 60;
-    document.getElementById("time-left").textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-
-    if (remainingTime <= 0) {
-        clearInterval(pomodoroTimer);
-        alert("·¬ÇÑÖÓÊ±¼äÍê³É£¡ĞİÏ¢Ò»ÏÂ°É¡£");
-        remainingTime = breakMinutes * 60; // ×ªµ½ĞİÏ¢Ê±¼ä
-        startBreakTimer();
-    } else {
-        remainingTime--;
-    }
+  const minutes = Math.floor(remainingTime / 60);
+  const seconds = remainingTime % 60;
+  document.getElementById("time-left").textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  
+  if (remainingTime <= 0) {
+    clearInterval(pomodoroTimer);
+    alert("ç•ªèŒ„é’Ÿæ—¶é—´å®Œæˆï¼ä¼‘æ¯ä¸€ä¸‹å§ã€‚");
+    remainingTime = breakMinutes * 60; // è½¬åˆ°ä¼‘æ¯æ—¶é—´
+    startBreakTimer();
+  } else {
+    remainingTime--;
+  }
 }
 
 function startBreakTimer() {
-    document.getElementById("timer-label").textContent = "ĞİÏ¢Ê±¼ä";
-    pomodoroTimer = setInterval(updateBreakTimer, 1000);
+  document.getElementById("timer-label").textContent = "ä¼‘æ¯æ—¶é—´";
+  pomodoroTimer = setInterval(updateBreakTimer, 1000);
 }
 
 function updateBreakTimer() {
-    const minutes = Math.floor(remainingTime / 60);
-    const seconds = remainingTime % 60;
-    document.getElementById("time-left").textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  const minutes = Math.floor(remainingTime / 60);
+  const seconds = remainingTime % 60;
+  document.getElementById("time-left").textContent = `${minutes}:${seconds < 10 ? '0' :
 
-    if (remainingTime <= 0) {
-        clearInterval(pomodoroTimer);
-        alert("ĞİÏ¢Ê±¼äÍê³É£¡×¼±¸¿ªÊ¼ÏÂÒ»¸ö·¬ÇÑÖÓ¡£");
-        remainingTime = workMinutes * 60; // ÖØÖÃÎª¹¤×÷Ê±¼ä
-        document.getElementById("timer-label").textContent = "¹¤×÷Ê±¼ä";
-    } else {
-        remainingTime--;
-    }
-}
-
-function stopTimer() {
-    clearInterval(pomodoroTimer);
-    document.getElementById("pomodoro-timer").classList.add("hidden");
-    document.getElementById("task").style.display = "block";
-    document.getElementById("total-time").style.display = "block";
-    document.getElementById("start-button").style.display = "block";
-}
