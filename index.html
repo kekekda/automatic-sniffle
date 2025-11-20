@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Learning Planner</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>AI Learning Planner</h1>
+        <p>Plan your study sessions with the Pomodoro technique.</p>
+
+        <div>
+            <label for="task">Learning Task:</label>
+            <input type="text" id="task" placeholder="Enter your learning task" />
+        </div>
+
+        <div>
+            <label for="total-time">Total Study Time (in minutes):</label>
+            <input type="number" id="total-time" placeholder="Enter total time" />
+        </div>
+
+        <button id="start-button">Start Planning</button>
+
+        <div id="pomodoro-timer" class="hidden">
+            <h2 id="timer-label">Work Session</h2>
+            <div id="time-left">25:00</div>
+            <button id="stop-button">Stop</button>
+        </div>
+
+        <div id="plan"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
